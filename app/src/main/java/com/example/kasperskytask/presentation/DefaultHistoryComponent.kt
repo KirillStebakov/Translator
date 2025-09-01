@@ -18,4 +18,12 @@ class DefaultHistoryComponent(
     override fun toggleFavorite(word: Word) {
         viewModel.toggleFavorite(word)
     }
+
+    override fun clearHistory() {
+        viewModel.clearHistory()
+    }
+
+    override fun removeWordFromHistory(word: Word) {
+        viewModel.removeWordFromHistory(word)
+    }
 }

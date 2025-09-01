@@ -11,4 +11,5 @@ interface Repository {
     fun getFavorites(): Flow<List<Word>>
     suspend fun addToFavorites(word: Word)
     suspend fun removeFromFavorites(word: Word)
+    suspend fun clearHistory()
 }

@@ -3,10 +3,13 @@ package com.example.kasperskytask.ui.content
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -14,31 +17,51 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxState
+import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.kasperskytask.presentation.HistoryComponent
+import com.example.kasperskytask.presentation.HistoryState
 
 @Composable
-fun HistoryScreen(component: HistoryComponent, modifier: Modifier) {
+fun HistoryScreen(component: HistoryComponent, modifier: Modifier = Modifier) {
     val state by component.state.collectAsState()
     var text by rememberSaveable { mutableStateOf("") }
 
-    Column(modifier.padding(16.dp)) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(16.dp)
+    ) {
         SearchBar(
             text = text,
             onTextChange = {
@@ -46,25 +69,122 @@ fun HistoryScreen(component: HistoryComponent, modifier: Modifier) {
                 component.onQueryChange(it)
             },
             isLoading = state.isLoading,
-            modifier = modifier
+            modifier = Modifier
         )
 
-        Spacer(modifier = modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(8.dp))
 
-        LazyColumn {
-            items(state.history) { word ->
-                Row(
-                    modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 4.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween
+        ClearHistory(
+            component = component,
+            modifier = Modifier
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        if (state.history.isEmpty()) {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "История пока пуста",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Color.Gray
+                )
+            }
+        } else {
+            WordList(
+                component = component,
+                state = state,
+                modifier = Modifier
+            )
+        }
+    }
+}
+
+@Composable
+private fun WordList(
+    component: HistoryComponent,
+    state: HistoryState,
+    modifier: Modifier
+) {
+    LazyColumn(
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = modifier.fillMaxSize()
+    ) {
+        items(
+            items = state.history,
+            key = { it.id }
+        ) { word ->
+            val density = LocalDensity.current
+            val dismissBoxState = remember(word.id, word.isFavorite) {
+                SwipeToDismissBoxState(
+                    initialValue = SwipeToDismissBoxValue.Settled,
+                    density = density,
+                    positionalThreshold = { it * 0.5f },
+                    confirmValueChange = { value ->
+                        if (value == SwipeToDismissBoxValue.StartToEnd && !word.isFavorite) {
+                            component.removeWordFromHistory(word)
+                            true
+                        } else false
+                    }
+                )
+            }
+            SwipeToDismissBox(
+                state = dismissBoxState,
+                backgroundContent = {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .alpha(0.4f)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(Color.Gray)
+                            .padding(horizontal = 16.dp),
+                        contentAlignment = Alignment.CenterStart
+                    ) {
+                        if (!word.isFavorite) {
+                            Icon(
+                                imageVector = Icons.Default.Delete,
+                                contentDescription = null,
+                                tint = Color.Red
+                            )
+                        }
+                    }
+                },
+                modifier = Modifier.animateItem()
+            ) {
+                Card(
+                    shape = RoundedCornerShape(12.dp),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("${word.text} - ${word.translation}")
-                    IconButton(onClick = { component.toggleFavorite(word) }) {
-                        Icon(
-                            if (word.isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-                            contentDescription = null
-                        )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column {
+                            Text(
+                                text = word.text,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = word.translation,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = Color.Gray
+                            )
+                        }
+                        IconButton(onClick = { component.toggleFavorite(word) }) {
+                            Icon(
+                                imageVector = if (word.isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                                contentDescription = "Добавить/убрать из избранного",
+                                tint = if (word.isFavorite) Color.Red else Color.Gray
+                            )
+                        }
                     }
                 }
             }
@@ -85,7 +205,6 @@ private fun SearchBar(
         animationSpec = tween(durationMillis = 500),
         label = "WeightAnimation"
     )
-
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier.fillMaxWidth()
@@ -94,13 +213,37 @@ private fun SearchBar(
             value = text,
             onValueChange = onTextChange,
             modifier = modifier.weight(animatedWeight),
-            label = { Text("Введите слово") }
-        )
+            label = { Text("Введите слово") })
+
         Spacer(modifier = modifier.width(8.dp))
+
         AnimatedVisibility(visible = isLoading) {
             CircularProgressIndicator(
                 modifier = modifier.size(24.dp),
                 strokeWidth = 2.dp
+            )
+        }
+    }
+}
+
+@Composable
+private fun ClearHistory(component: HistoryComponent, modifier: Modifier) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.End,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        TextButton(onClick = { component.clearHistory() }) {
+            Icon(
+                imageVector = Icons.Default.Delete,
+                contentDescription = "Очистить историю",
+                tint = Color.Gray
+            )
+            Spacer(modifier = modifier.width(4.dp))
+            Text(
+                text = "Очистить историю",
+                color = Color.Gray,
+                style = MaterialTheme.typography.bodySmall
             )
         }
     }

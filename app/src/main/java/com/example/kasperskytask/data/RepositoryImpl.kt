@@ -30,7 +30,9 @@ class RepositoryImpl(
         wordDao.getHistory().map { list -> list.map { mapper.toEntity(it) } }
 
     override suspend fun addToHistory(word: Word) {
-        wordDao.insert(mapper.toDb(word))
+        val existing = wordDao.getWordById(word.id)
+        val wordToSave = existing?.copy(createdAt = System.currentTimeMillis()) ?: mapper.toDb(word)
+        wordDao.insert(wordToSave)
     }
 
     override suspend fun removeFromHistory(word: Word) {
@@ -46,5 +48,9 @@ class RepositoryImpl(
 
     override suspend fun removeFromFavorites(word: Word) {
         wordDao.updateFavorite(word.id, false)
+    }
+
+    override suspend fun clearHistory() {
+        wordDao.clearHistory()
     }
 }

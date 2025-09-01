@@ -10,6 +10,7 @@ import com.example.kasperskytask.data.network.api.ApiService
 import com.example.kasperskytask.domain.Repository
 import com.example.kasperskytask.domain.usecases.AddToFavoritesUseCase
 import com.example.kasperskytask.domain.usecases.AddToHistoryUseCase
+import com.example.kasperskytask.domain.usecases.ClearHistoryUseCase
 import com.example.kasperskytask.domain.usecases.GetFavoritesUseCase
 import com.example.kasperskytask.domain.usecases.GetHistoryUseCase
 import com.example.kasperskytask.domain.usecases.RemoveFromFavoritesUseCase
@@ -108,4 +109,9 @@ object AppModule {
     @Singleton
     fun provideRemoveFromFavoritesUseCase(repo: Repository) =
         RemoveFromFavoritesUseCase(repo)
+
+    @Provides
+    @Singleton
+    fun provideClearHistoryUseCase(repo: Repository) =
+        ClearHistoryUseCase(repo)
 }

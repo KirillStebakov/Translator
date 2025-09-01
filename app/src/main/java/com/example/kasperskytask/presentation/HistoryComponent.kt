@@ -9,4 +9,8 @@ interface HistoryComponent {
     fun onQueryChange(query: String)
 
     fun toggleFavorite(word: Word)
+
+    fun clearHistory()
+
+    fun removeWordFromHistory(word: Word)
 }

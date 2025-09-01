@@ -1,11 +1,14 @@
 package com.example.kasperskytask.presentation
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.kasperskytask.domain.entities.Word
 import com.example.kasperskytask.domain.usecases.AddToFavoritesUseCase
+import com.example.kasperskytask.domain.usecases.ClearHistoryUseCase
 import com.example.kasperskytask.domain.usecases.GetHistoryUseCase
 import com.example.kasperskytask.domain.usecases.RemoveFromFavoritesUseCase
+import com.example.kasperskytask.domain.usecases.RemoveFromHistoryUseCase
 import com.example.kasperskytask.domain.usecases.SearchWordUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.FlowPreview
@@ -24,7 +27,9 @@ class HistoryViewModel @Inject constructor(
     private val searchWordUseCase: SearchWordUseCase,
     private val getHistoryUseCase: GetHistoryUseCase,
     private val addToFavoritesUseCase: AddToFavoritesUseCase,
-    private val removeFromFavoritesUseCase: RemoveFromFavoritesUseCase
+    private val removeFromFavoritesUseCase: RemoveFromFavoritesUseCase,
+    private val clearHistoryUseCase: ClearHistoryUseCase,
+    private val removeFromHistoryUseCase: RemoveFromHistoryUseCase
 ) : ViewModel() {
 
     private val _query = MutableStateFlow("")
@@ -55,10 +60,7 @@ class HistoryViewModel @Inject constructor(
     private fun performSearch(query: String) {
         viewModelScope.launch {
             _state.value = _state.value.copy(isLoading = true)
-            val word = searchWordUseCase(query)
-            if (word != null) {
-                loadHistory()
-            }
+            searchWordUseCase(query)
             _state.value = _state.value.copy(isLoading = false)
         }
     }
@@ -66,6 +68,7 @@ class HistoryViewModel @Inject constructor(
     private fun loadHistory() {
         viewModelScope.launch {
             getHistoryUseCase().collect { history ->
+                Log.d("Main", "Invoked")
                 _state.value = _state.value.copy(history = history)
             }
         }
@@ -78,7 +81,18 @@ class HistoryViewModel @Inject constructor(
             } else {
                 addToFavoritesUseCase(word)
             }
-            loadHistory()
+        }
+    }
+
+    fun clearHistory() {
+        viewModelScope.launch {
+            clearHistoryUseCase()
+        }
+    }
+
+    fun removeWordFromHistory(word: Word) {
+        viewModelScope.launch {
+            removeFromHistoryUseCase(word)
         }
     }
 }

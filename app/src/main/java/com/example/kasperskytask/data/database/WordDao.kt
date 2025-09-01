@@ -23,4 +23,10 @@ interface WordDao {
 
     @Query("UPDATE words SET isFavorite = :isFavorite WHERE id = :id")
     suspend fun updateFavorite(id: Long, isFavorite: Boolean)
+
+    @Query("DELETE FROM words WHERE isFavorite = 0")
+    suspend fun clearHistory()
+
+    @Query("SELECT * FROM words WHERE id = :id LIMIT 1")
+    suspend fun getWordById(id: Long): WordDb?
 }
