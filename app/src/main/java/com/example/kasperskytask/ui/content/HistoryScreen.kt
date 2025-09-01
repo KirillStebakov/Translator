@@ -47,8 +47,10 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.kasperskytask.R
 import com.example.kasperskytask.presentation.HistoryComponent
 import com.example.kasperskytask.presentation.HistoryState
 
@@ -87,7 +89,7 @@ fun HistoryScreen(component: HistoryComponent, modifier: Modifier = Modifier) {
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "История пока пуста",
+                    text = stringResource(R.string.empty_history),
                     style = MaterialTheme.typography.bodyMedium,
                     color = Color.Gray
                 )
@@ -181,7 +183,7 @@ private fun WordList(
                         IconButton(onClick = { component.toggleFavorite(word) }) {
                             Icon(
                                 imageVector = if (word.isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-                                contentDescription = "Добавить/убрать из избранного",
+                                contentDescription = stringResource(R.string.toggle_favorite),
                                 tint = if (word.isFavorite) Color.Red else Color.Gray
                             )
                         }
@@ -203,7 +205,6 @@ private fun SearchBar(
     val animatedWeight by animateFloatAsState(
         targetValue = targetWeight,
         animationSpec = tween(durationMillis = 500),
-        label = "WeightAnimation"
     )
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -213,7 +214,7 @@ private fun SearchBar(
             value = text,
             onValueChange = onTextChange,
             modifier = modifier.weight(animatedWeight),
-            label = { Text("Введите слово") })
+            label = { Text(stringResource(R.string.query_word)) })
 
         Spacer(modifier = modifier.width(8.dp))
 
@@ -236,12 +237,12 @@ private fun ClearHistory(component: HistoryComponent, modifier: Modifier) {
         TextButton(onClick = { component.clearHistory() }) {
             Icon(
                 imageVector = Icons.Default.Delete,
-                contentDescription = "Очистить историю",
+                contentDescription = stringResource(R.string.clean_history),
                 tint = Color.Gray
             )
             Spacer(modifier = modifier.width(4.dp))
             Text(
-                text = "Очистить историю",
+                text = stringResource(R.string.clean_history),
                 color = Color.Gray,
                 style = MaterialTheme.typography.bodySmall
             )

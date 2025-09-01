@@ -16,7 +16,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -49,7 +48,6 @@ class HistoryViewModel @Inject constructor(
         viewModelScope.launch {
             _query
                 .debounce(1000)
-                .distinctUntilChanged()
                 .filter { it.isNotEmpty() }
                 .collect { query ->
                     performSearch(query)

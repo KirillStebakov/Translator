@@ -26,8 +26,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.kasperskytask.R
 import com.example.kasperskytask.presentation.FavoritesComponent
 
 @Composable
@@ -40,7 +42,7 @@ fun FavoritesScreen(component: FavoritesComponent, modifier: Modifier = Modifier
             contentAlignment = Alignment.Center
         ) {
             Text(
-                text = "Здесь будут ваши избранные слова",
+                text = stringResource(R.string.empty_favorites),
                 style = MaterialTheme.typography.bodyMedium,
                 color = Color.Gray
             )
@@ -83,7 +85,7 @@ fun FavoritesScreen(component: FavoritesComponent, modifier: Modifier = Modifier
                         IconButton(onClick = { component.removeFavorite(word) }) {
                             Icon(
                                 imageVector = Icons.Default.Delete,
-                                contentDescription = "Удалить из избранного",
+                                contentDescription = stringResource(R.string.remove_from_favorites),
                                 tint = Color.Red
                             )
                         }

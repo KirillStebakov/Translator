@@ -13,7 +13,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
+import com.example.kasperskytask.R
 import com.example.kasperskytask.presentation.RootComponent
 
 @Composable
@@ -26,14 +28,14 @@ fun RootContent(root: RootComponent, modifier: Modifier = Modifier) {
                 NavigationBarItem(
                     selected = childStack is RootComponent.Child.History,
                     onClick = { root.selectTab(RootComponent.Tab.HISTORY) },
-                    icon = { Icon(Icons.AutoMirrored.Filled.List, contentDescription = "History") },
-                    label = { Text("Поиск") }
+                    icon = { Icon(Icons.AutoMirrored.Filled.List, contentDescription = stringResource(R.string.search)) },
+                    label = { Text(stringResource(R.string.search)) }
                 )
                 NavigationBarItem(
                     selected = childStack is RootComponent.Child.Favorites,
                     onClick = { root.selectTab(RootComponent.Tab.FAVORITES) },
-                    icon = { Icon(Icons.Default.Star, contentDescription = "Favorites") },
-                    label = { Text("Избранное") }
+                    icon = { Icon(Icons.Default.Star, contentDescription = stringResource(R.string.favorites)) },
+                    label = { Text(stringResource(R.string.favorites)) }
                 )
             }
         }
