@@ -1,0 +1,16 @@
+package com.example.kasperskytask.presentation
+
+import com.arkivanov.decompose.ComponentContext
+import com.example.kasperskytask.domain.entities.Word
+import kotlinx.coroutines.flow.StateFlow
+
+class DefaultHistoryComponent(
+    componentContext: ComponentContext,
+    private val viewModel: HistoryViewModel
+) : HistoryComponent, ComponentContext by componentContext {
+
+    override val state: StateFlow<HistoryState> = viewModel.state
+
+    override fun search(query: String) = viewModel.search(query)
+    override fun toggleFavorite(word: Word) = viewModel.toggleFavorite(word)
+}
