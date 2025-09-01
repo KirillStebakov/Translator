@@ -8,5 +8,6 @@ data class WordDb(
     @PrimaryKey val id: Long,
     val text: String,
     val translation: String,
-    val isFavorite: Boolean
+    val isFavorite: Boolean,
+    val createdAt: Long = System.currentTimeMillis()
 )

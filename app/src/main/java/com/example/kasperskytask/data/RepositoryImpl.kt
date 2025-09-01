@@ -5,6 +5,8 @@ import com.example.kasperskytask.data.mapper.Mapper
 import com.example.kasperskytask.data.network.api.ApiService
 import com.example.kasperskytask.domain.Repository
 import com.example.kasperskytask.domain.entities.Word
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 class RepositoryImpl(
     private val api: ApiService,
@@ -24,8 +26,8 @@ class RepositoryImpl(
         )
     }
 
-    override suspend fun getHistory(): List<Word> =
-        wordDao.getAll().map { mapper.toEntity(it) }
+    override fun getHistory(): Flow<List<Word>> =
+        wordDao.getHistory().map { list -> list.map { mapper.toEntity(it) } }
 
     override suspend fun addToHistory(word: Word) {
         wordDao.insert(mapper.toDb(word))
@@ -35,8 +37,8 @@ class RepositoryImpl(
         wordDao.delete(mapper.toDb(word))
     }
 
-    override suspend fun getFavorites(): List<Word> =
-        wordDao.getFavorites().map { mapper.toEntity(it) }
+    override fun getFavorites(): Flow<List<Word>> =
+        wordDao.getFavorites().map { list -> list.map { mapper.toEntity(it) } }
 
     override suspend fun addToFavorites(word: Word) {
         wordDao.updateFavorite(word.id, true)

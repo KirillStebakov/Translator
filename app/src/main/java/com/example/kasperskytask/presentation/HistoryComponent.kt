@@ -5,6 +5,8 @@ import kotlinx.coroutines.flow.StateFlow
 
 interface HistoryComponent {
     val state: StateFlow<HistoryState>
-    fun search(query: String)
+
+    fun onQueryChange(query: String)
+
     fun toggleFavorite(word: Word)
 }

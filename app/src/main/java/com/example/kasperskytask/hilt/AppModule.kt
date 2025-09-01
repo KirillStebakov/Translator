@@ -1,6 +1,7 @@
 package com.example.kasperskytask.hilt
 
 import android.content.Context
+import androidx.room.Room
 import com.example.kasperskytask.data.RepositoryImpl
 import com.example.kasperskytask.data.database.AppDatabase
 import com.example.kasperskytask.data.database.WordDao
@@ -29,8 +30,6 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 object AppModule {
 
-    // --- Retrofit API ---
-
     @Provides
     @Singleton
     fun provideOkHttpClient(): OkHttpClient =
@@ -54,22 +53,23 @@ object AppModule {
     fun provideDictionaryApi(retrofit: Retrofit): ApiService =
         retrofit.create(ApiService::class.java)
 
-    // --- Room ---
     @Provides
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): AppDatabase =
-        AppDatabase.getInstance(context)
+        Room.databaseBuilder(
+            context,
+            AppDatabase::class.java,
+            "main.db"
+        )
+            .build()
 
     @Provides
     fun provideWordDao(db: AppDatabase): WordDao = db.wordDao()
-
-    // --- Mapper ---
 
     @Provides
     @Singleton
     fun provideMapper(): Mapper = Mapper()
 
-    // --- Repository ---
     @Provides
     @Singleton
     fun provideDictionaryRepository(api: ApiService, dao: WordDao, mapper: Mapper): Repository =
@@ -79,7 +79,6 @@ object AppModule {
             mapper = mapper
         )
 
-    // --- UseCases ---
     @Provides
     @Singleton
     fun provideSearchWordUseCase(repo: Repository) = SearchWordUseCase(repo)

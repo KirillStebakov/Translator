@@ -17,13 +17,13 @@ import androidx.compose.ui.Modifier
 import com.example.kasperskytask.presentation.FavoritesComponent
 
 @Composable
-fun FavoritesScreen(component: FavoritesComponent) {
+fun FavoritesScreen(component: FavoritesComponent, modifier: Modifier) {
     val state by component.state.collectAsState()
 
     LazyColumn {
         items(state.favorites) { word ->
             Row(
-                Modifier.fillMaxWidth(),
+                modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text("${word.text} - ${word.translation}")

@@ -8,11 +8,17 @@ import com.example.kasperskytask.domain.usecases.GetHistoryUseCase
 import com.example.kasperskytask.domain.usecases.RemoveFromFavoritesUseCase
 import com.example.kasperskytask.domain.usecases.SearchWordUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+@OptIn(FlowPreview::class)
 @HiltViewModel
 class HistoryViewModel @Inject constructor(
     private val searchWordUseCase: SearchWordUseCase,
@@ -21,24 +27,47 @@ class HistoryViewModel @Inject constructor(
     private val removeFromFavoritesUseCase: RemoveFromFavoritesUseCase
 ) : ViewModel() {
 
+    private val _query = MutableStateFlow("")
+    fun onQueryChange(newQuery: String) {
+        _query.value = newQuery
+    }
+
     private val _state = MutableStateFlow(HistoryState())
-    val state: StateFlow<HistoryState> = _state
+    val state: StateFlow<HistoryState> = _state.asStateFlow()
 
     init {
         loadHistory()
+        initQuery()
     }
 
-    fun loadHistory() {
+    private fun initQuery() {
         viewModelScope.launch {
-            val history = getHistoryUseCase()
-            _state.value = _state.value.copy(history = history)
+            _query
+                .debounce(1000)
+                .distinctUntilChanged()
+                .filter { it.isNotEmpty() }
+                .collect { query ->
+                    performSearch(query)
+                }
         }
     }
 
-    fun search(query: String) {
+    private fun performSearch(query: String) {
         viewModelScope.launch {
+            _state.value = _state.value.copy(isLoading = true)
             val word = searchWordUseCase(query)
-            if (word != null) loadHistory()
+            if (word != null) {
+                loadHistory()
+            }
+            _state.value = _state.value.copy(isLoading = false)
+        }
+    }
+
+    private fun loadHistory() {
+        viewModelScope.launch {
+            getHistoryUseCase().collect { history ->
+                _state.value = _state.value.copy(history = history)
+            }
         }
     }
 

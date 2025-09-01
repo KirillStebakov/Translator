@@ -32,10 +32,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val historyVm: HistoryViewModel by viewModels()
+        val favoritesVm: FavoritesViewModel by viewModels()
         setContent {
-
-            val historyVm: HistoryViewModel by viewModels()
-            val favoritesVm: FavoritesViewModel by viewModels()
 
             val root = remember {
                 DefaultRootComponent(

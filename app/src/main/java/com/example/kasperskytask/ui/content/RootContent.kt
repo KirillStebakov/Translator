@@ -17,7 +17,7 @@ import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import com.example.kasperskytask.presentation.RootComponent
 
 @Composable
-fun RootContent(root: RootComponent) {
+fun RootContent(root: RootComponent, modifier: Modifier = Modifier) {
     val childStack by root.stack.subscribeAsState()
 
     Scaffold(
@@ -27,21 +27,21 @@ fun RootContent(root: RootComponent) {
                     selected = childStack is RootComponent.Child.History,
                     onClick = { root.selectTab(RootComponent.Tab.HISTORY) },
                     icon = { Icon(Icons.AutoMirrored.Filled.List, contentDescription = "History") },
-                    label = { Text("History") }
+                    label = { Text("Поиск") }
                 )
                 NavigationBarItem(
                     selected = childStack is RootComponent.Child.Favorites,
                     onClick = { root.selectTab(RootComponent.Tab.FAVORITES) },
                     icon = { Icon(Icons.Default.Star, contentDescription = "Favorites") },
-                    label = { Text("Favorites") }
+                    label = { Text("Избранное") }
                 )
             }
         }
     ) { padding ->
-        Box(Modifier.padding(padding)) {
-            when (val c = childStack) {
-                is RootComponent.Child.History -> HistoryScreen(c.component)
-                is RootComponent.Child.Favorites -> FavoritesScreen(c.component)
+        Box(modifier.padding(padding)) {
+            when (val stack = childStack) {
+                is RootComponent.Child.History -> HistoryScreen(stack.component, modifier)
+                is RootComponent.Child.Favorites -> FavoritesScreen(stack.component, modifier)
             }
         }
     }

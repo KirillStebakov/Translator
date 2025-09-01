@@ -3,8 +3,8 @@ package com.example.kasperskytask.presentation
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.DelicateDecomposeApi
 import com.arkivanov.decompose.router.stack.StackNavigation
+import com.arkivanov.decompose.router.stack.bringToFront
 import com.arkivanov.decompose.router.stack.childStack
-import com.arkivanov.decompose.router.stack.push
 import com.arkivanov.decompose.value.Value
 import com.arkivanov.decompose.value.operator.map
 import kotlinx.serialization.Serializable
@@ -43,8 +43,8 @@ class DefaultRootComponent(
     @OptIn(DelicateDecomposeApi::class)
     override fun selectTab(tab: RootComponent.Tab) {
         when (tab) {
-            RootComponent.Tab.HISTORY -> navigation.push(Config.History)
-            RootComponent.Tab.FAVORITES -> navigation.push(Config.Favorites)
+            RootComponent.Tab.HISTORY -> navigation.bringToFront(Config.History)
+            RootComponent.Tab.FAVORITES -> navigation.bringToFront(Config.Favorites)
         }
     }
 

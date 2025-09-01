@@ -11,6 +11,11 @@ class DefaultHistoryComponent(
 
     override val state: StateFlow<HistoryState> = viewModel.state
 
-    override fun search(query: String) = viewModel.search(query)
-    override fun toggleFavorite(word: Word) = viewModel.toggleFavorite(word)
+    override fun onQueryChange(query: String) {
+        viewModel.onQueryChange(query)
+    }
+
+    override fun toggleFavorite(word: Word) {
+        viewModel.toggleFavorite(word)
+    }
 }

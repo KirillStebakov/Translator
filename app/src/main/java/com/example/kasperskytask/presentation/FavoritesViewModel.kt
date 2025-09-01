@@ -21,20 +21,20 @@ class FavoritesViewModel @Inject constructor(
     val state: StateFlow<FavoritesState> = _state
 
     init {
-        loadFavorites()
+        observeFavorites()
     }
 
-    private fun loadFavorites() {
+    private fun observeFavorites() {
         viewModelScope.launch {
-            val favorites = getFavoritesUseCase()
-            _state.value = _state.value.copy(favorites = favorites)
+            getFavoritesUseCase().collect { favoritesList ->
+                _state.value = _state.value.copy(favorites = favoritesList)
+            }
         }
     }
 
     fun removeFavorite(word: Word) {
         viewModelScope.launch {
             removeFromFavoritesUseCase(word)
-            loadFavorites()
         }
     }
 }
