@@ -9,9 +9,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
@@ -21,29 +24,54 @@ import com.example.kasperskytask.presentation.RootComponent
 @Composable
 fun RootContent(root: RootComponent, modifier: Modifier = Modifier) {
     val childStack by root.stack.subscribeAsState()
-
+    val snackBarHostState = remember { SnackbarHostState() }
     Scaffold(
         bottomBar = {
             NavigationBar {
                 NavigationBarItem(
                     selected = childStack is RootComponent.Child.History,
                     onClick = { root.selectTab(RootComponent.Tab.HISTORY) },
-                    icon = { Icon(Icons.AutoMirrored.Filled.List, contentDescription = stringResource(R.string.search)) },
+                    icon = {
+                        Icon(
+                            Icons.AutoMirrored.Filled.List,
+                            contentDescription = stringResource(R.string.search)
+                        )
+                    },
                     label = { Text(stringResource(R.string.search)) }
                 )
                 NavigationBarItem(
                     selected = childStack is RootComponent.Child.Favorites,
                     onClick = { root.selectTab(RootComponent.Tab.FAVORITES) },
-                    icon = { Icon(Icons.Default.Star, contentDescription = stringResource(R.string.favorites)) },
+                    icon = {
+                        Icon(
+                            Icons.Default.Star,
+                            contentDescription = stringResource(R.string.favorites)
+                        )
+                    },
                     label = { Text(stringResource(R.string.favorites)) }
                 )
             }
-        }
+        },
+        snackbarHost = {
+            SnackbarHost(
+                hostState = snackBarHostState,
+                modifier = modifier
+            )
+        },
+        modifier = modifier
     ) { padding ->
         Box(modifier.padding(padding)) {
             when (val stack = childStack) {
-                is RootComponent.Child.History -> HistoryScreen(stack.component, modifier)
-                is RootComponent.Child.Favorites -> FavoritesScreen(stack.component, modifier)
+                is RootComponent.Child.History -> HistoryScreen(
+                    component = stack.component,
+                    modifier = modifier,
+                    snackBarHostState = snackBarHostState
+                )
+
+                is RootComponent.Child.Favorites -> FavoritesScreen(
+                    component = stack.component,
+                    modifier = modifier
+                )
             }
         }
     }

@@ -10,14 +10,20 @@ import com.example.kasperskytask.domain.usecases.GetHistoryUseCase
 import com.example.kasperskytask.domain.usecases.RemoveFromFavoritesUseCase
 import com.example.kasperskytask.domain.usecases.RemoveFromHistoryUseCase
 import com.example.kasperskytask.domain.usecases.SearchWordUseCase
+import com.example.kasperskytask.presentation.states.HistoryState
+import com.example.kasperskytask.presentation.states.SideEffectEvent
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
+import retrofit2.HttpException
+import java.io.IOException
 import javax.inject.Inject
 
 @OptIn(FlowPreview::class)
@@ -39,6 +45,9 @@ class HistoryViewModel @Inject constructor(
     private val _state = MutableStateFlow(HistoryState())
     val state: StateFlow<HistoryState> = _state.asStateFlow()
 
+    private val _events = MutableSharedFlow<SideEffectEvent>()
+    val events = _events.asSharedFlow()
+
     init {
         loadHistory()
         initQuery()
@@ -57,9 +66,22 @@ class HistoryViewModel @Inject constructor(
 
     private fun performSearch(query: String) {
         viewModelScope.launch {
-            _state.value = _state.value.copy(isLoading = true)
-            searchWordUseCase(query)
-            _state.value = _state.value.copy(isLoading = false)
+            try {
+                _state.value = _state.value.copy(isLoading = true)
+                searchWordUseCase(query)
+            } catch (e: Exception) {
+                val event = when (e) {
+                    is IOException -> SideEffectEvent.NetworkError
+                    is HttpException -> SideEffectEvent.ServerError(e.code())
+                    else -> SideEffectEvent.UnknownError
+                }
+                _events.emit(event)
+            }
+            finally {
+                _state.value = _state.value.copy(isLoading = false)
+            }
+
+
         }
     }
 
@@ -95,7 +117,3 @@ class HistoryViewModel @Inject constructor(
     }
 }
 
-data class HistoryState(
-    val history: List<Word> = emptyList(),
-    val isLoading: Boolean = false
-)
