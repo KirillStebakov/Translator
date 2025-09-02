@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
@@ -29,12 +31,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxState
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -52,17 +56,24 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.kasperskytask.R
 import com.example.kasperskytask.presentation.HistoryComponent
-import com.example.kasperskytask.presentation.HistoryState
+import com.example.kasperskytask.presentation.states.HistoryState
+import com.example.kasperskytask.presentation.states.SideEffectEvent
 
 @Composable
-fun HistoryScreen(component: HistoryComponent, modifier: Modifier = Modifier) {
+fun HistoryScreen(
+    component: HistoryComponent,
+    modifier: Modifier = Modifier,
+    snackBarHostState: SnackbarHostState
+) {
     val state by component.state.collectAsState()
     var text by rememberSaveable { mutableStateOf("") }
+
+    ErrorMessage(component, snackBarHostState)
 
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .padding(start = 16.dp, end = 16.dp)
     ) {
         SearchBar(
             text = text,
@@ -110,9 +121,20 @@ private fun WordList(
     state: HistoryState,
     modifier: Modifier
 ) {
+    val listState = rememberLazyListState()
+    LaunchedEffect(state.history.firstOrNull()?.id) {
+        if (state.history.isNotEmpty()) {
+            listState.animateScrollToItem(0)
+        }
+    }
     LazyColumn(
+        state =  listState,
         verticalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = modifier.fillMaxSize()
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(
+            top = 8.dp,
+            bottom = 8.dp
+        ),
     ) {
         items(
             items = state.history,
@@ -136,7 +158,7 @@ private fun WordList(
                 state = dismissBoxState,
                 backgroundContent = {
                     Box(
-                        modifier = Modifier
+                        modifier = modifier
                             .fillMaxSize()
                             .alpha(0.4f)
                             .clip(RoundedCornerShape(12.dp))
@@ -153,15 +175,15 @@ private fun WordList(
                         }
                     }
                 },
-                modifier = Modifier.animateItem()
+                modifier = modifier.animateItem()
             ) {
                 Card(
                     shape = RoundedCornerShape(12.dp),
                     elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = modifier.fillMaxWidth()
                 ) {
                     Row(
-                        modifier = Modifier
+                        modifier = modifier
                             .fillMaxWidth()
                             .padding(16.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -173,7 +195,7 @@ private fun WordList(
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold
                             )
-                            Spacer(modifier = Modifier.height(4.dp))
+                            Spacer(modifier = modifier.height(4.dp))
                             Text(
                                 text = word.translation,
                                 style = MaterialTheme.typography.bodyMedium,
@@ -246,6 +268,27 @@ private fun ClearHistory(component: HistoryComponent, modifier: Modifier) {
                 color = Color.Gray,
                 style = MaterialTheme.typography.bodySmall
             )
+        }
+    }
+}
+
+@Composable
+private fun ErrorMessage(component: HistoryComponent, snackBarHostState: SnackbarHostState) {
+    val errorNetwork = stringResource(R.string.error_network)
+    val errorServer = stringResource(R.string.error_server)
+    val errorUnknown = stringResource(R.string.error_unknown)
+    LaunchedEffect(Unit) {
+        component.event.collect { event ->
+            val message = when (event) {
+                is SideEffectEvent.NetworkError -> errorNetwork
+                is SideEffectEvent.ServerError -> errorServer.replace(
+                    "%1\$d",
+                    event.code.toString()
+                )
+
+                is SideEffectEvent.UnknownError -> errorUnknown
+            }
+            snackBarHostState.showSnackbar(message)
         }
     }
 }

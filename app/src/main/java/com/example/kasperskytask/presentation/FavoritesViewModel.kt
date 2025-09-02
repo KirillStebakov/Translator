@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.kasperskytask.domain.entities.Word
 import com.example.kasperskytask.domain.usecases.GetFavoritesUseCase
 import com.example.kasperskytask.domain.usecases.RemoveFromFavoritesUseCase
+import com.example.kasperskytask.presentation.states.FavoritesState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -38,7 +39,3 @@ class FavoritesViewModel @Inject constructor(
         }
     }
 }
-
-data class FavoritesState(
-    val favorites: List<Word> = emptyList()
-)
