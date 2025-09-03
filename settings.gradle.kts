@@ -19,6 +19,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "KasperskyTask"
+rootProject.name = "Translator"
 include(":app")
  

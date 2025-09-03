@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">KasperskyTask</string>
+    <string name="app_name">Translator</string>
     <string name="clean_history">Очистить историю</string>
     <string name="query_word">"Введите слово"</string>
     <string name="toggle_favorite">"Добавить/убрать из избранного"</string>

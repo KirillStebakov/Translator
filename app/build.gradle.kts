@@ -8,11 +8,11 @@ plugins {
 }
 
 android {
-    namespace = "com.example.kasperskytask"
+    namespace = "com.example.translator"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.example.kasperskytask"
+        applicationId = "com.example.translator"
         minSdk = 28
         targetSdk = 36
         versionCode = 1
