@@ -8,11 +8,11 @@ plugins {
 }
 
 android {
-    namespace = "com.example.kasperskytask"
+    namespace = "com.example.translator"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.example.kasperskytask"
+        applicationId = "com.example.translator"
         minSdk = 28
         targetSdk = 36
         versionCode = 1
@@ -23,7 +23,7 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
