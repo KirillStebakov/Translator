@@ -1,6 +1,7 @@
 package com.example.translator.ui.content
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
@@ -58,7 +59,7 @@ fun RootContent(root: RootComponent, modifier: Modifier = Modifier) {
                 modifier = modifier
             )
         },
-        modifier = modifier
+        modifier = modifier.imePadding()
     ) { padding ->
         Box(modifier.padding(padding)) {
             when (val stack = childStack) {
