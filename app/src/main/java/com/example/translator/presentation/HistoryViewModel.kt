@@ -1,6 +1,5 @@
 package com.example.translator.presentation
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.translator.domain.entities.Word
@@ -88,7 +87,6 @@ class HistoryViewModel @Inject constructor(
     private fun loadHistory() {
         viewModelScope.launch {
             getHistoryUseCase().collect { history ->
-                Log.d("Main", "Invoked")
                 _state.value = _state.value.copy(history = history)
             }
         }
