@@ -1,9 +1,10 @@
 package com.example.translator.presentation
 
+import com.arkivanov.decompose.router.stack.ChildStack
 import com.arkivanov.decompose.value.Value
 
 interface RootComponent {
-    val stack: Value<Child>
+    val stack: Value<ChildStack<*, Child>>
     fun selectTab(tab: Tab)
 
     sealed class Child {

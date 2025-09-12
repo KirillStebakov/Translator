@@ -1,6 +1,5 @@
 package com.example.translator.ui.content
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -18,6 +17,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import com.arkivanov.decompose.extensions.compose.stack.Children
+import com.arkivanov.decompose.extensions.compose.stack.animation.fade
+import com.arkivanov.decompose.extensions.compose.stack.animation.stackAnimation
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import com.example.translator.R
 import com.example.translator.presentation.RootComponent
@@ -30,7 +32,7 @@ fun RootContent(root: RootComponent, modifier: Modifier = Modifier) {
         bottomBar = {
             NavigationBar {
                 NavigationBarItem(
-                    selected = childStack is RootComponent.Child.History,
+                    selected = childStack.active.instance is RootComponent.Child.History,
                     onClick = { root.selectTab(RootComponent.Tab.HISTORY) },
                     icon = {
                         Icon(
@@ -41,7 +43,7 @@ fun RootContent(root: RootComponent, modifier: Modifier = Modifier) {
                     label = { Text(stringResource(R.string.search)) }
                 )
                 NavigationBarItem(
-                    selected = childStack is RootComponent.Child.Favorites,
+                    selected = childStack.active.instance is RootComponent.Child.Favorites,
                     onClick = { root.selectTab(RootComponent.Tab.FAVORITES) },
                     icon = {
                         Icon(
@@ -61,17 +63,20 @@ fun RootContent(root: RootComponent, modifier: Modifier = Modifier) {
         },
         modifier = modifier.imePadding()
     ) { padding ->
-        Box(modifier.padding(padding)) {
-            when (val stack = childStack) {
+        Children(
+            stack = root.stack,
+            modifier = modifier.padding(padding),
+            animation = stackAnimation(fade()),
+        ) {
+            when (val child = it.instance) {
+                is RootComponent.Child.Favorites -> FavoritesScreen(
+                    component = child.component,
+                    modifier = modifier
+                )
                 is RootComponent.Child.History -> HistoryScreen(
-                    component = stack.component,
+                    component = child.component,
                     modifier = modifier,
                     snackBarHostState = snackBarHostState
-                )
-
-                is RootComponent.Child.Favorites -> FavoritesScreen(
-                    component = stack.component,
-                    modifier = modifier
                 )
             }
         }
