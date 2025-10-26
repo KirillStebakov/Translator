@@ -2,12 +2,12 @@ package com.example.translator.domain.usecases
 
 import com.example.translator.domain.Repository
 import com.example.translator.domain.entities.Word
-import kotlinx.coroutines.flow.Flow
+import io.reactivex.Flowable
 
 class GetFavoritesUseCase(
     private val repository: Repository
 ) {
-    operator fun invoke(): Flow<List<Word>> {
+    operator fun invoke(): Flowable<List<Word>> {
         return repository.getFavorites()
     }
 }

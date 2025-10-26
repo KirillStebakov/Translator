@@ -38,11 +38,12 @@ import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -55,9 +56,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.translator.R
+import com.example.translator.collectAsState
 import com.example.translator.presentation.HistoryComponent
 import com.example.translator.presentation.states.HistoryState
 import com.example.translator.presentation.states.SideEffectEvent
+import kotlinx.coroutines.launch
 
 @Composable
 fun HistoryScreen(
@@ -65,7 +68,7 @@ fun HistoryScreen(
     modifier: Modifier = Modifier,
     snackBarHostState: SnackbarHostState
 ) {
-    val state by component.state.collectAsState()
+    val state by component.state.collectAsState(HistoryState())
     var text by rememberSaveable { mutableStateOf("") }
 
     ErrorMessage(component, snackBarHostState)
@@ -277,19 +280,22 @@ private fun ErrorMessage(component: HistoryComponent, snackBarHostState: Snackba
     val errorNetwork = stringResource(R.string.error_network)
     val errorServer = stringResource(R.string.error_server)
     val errorUnknown = stringResource(R.string.error_unknown)
-    LaunchedEffect(Unit) {
-        component.event.collect { event ->
+    val errorMissing = stringResource(R.string.error_missing)
+    val scope = rememberCoroutineScope()
+    DisposableEffect(component) {
+        val disposable = component.event.subscribe { event ->
             val message = when (event) {
                 is SideEffectEvent.NetworkError -> errorNetwork
-                is SideEffectEvent.ServerError -> errorServer.replace(
-                    "%1\$d",
-                    event.code.toString()
-                )
-
+                is SideEffectEvent.ServerError -> errorServer.replace("%1\$d", event.code.toString())
                 is SideEffectEvent.UnknownError -> errorUnknown
+                SideEffectEvent.WordNotFound -> errorMissing
             }
-            snackBarHostState.showSnackbar(message)
+
+            scope.launch {
+                snackBarHostState.showSnackbar(message)
+            }
         }
+        onDispose { disposable.dispose() }
     }
 }
 

@@ -1,7 +1,6 @@
 package com.example.translator.presentation
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import com.example.translator.domain.entities.Word
 import com.example.translator.domain.usecases.AddToFavoritesUseCase
 import com.example.translator.domain.usecases.ClearHistoryUseCase
@@ -12,20 +11,18 @@ import com.example.translator.domain.usecases.SearchWordUseCase
 import com.example.translator.presentation.states.HistoryState
 import com.example.translator.presentation.states.SideEffectEvent
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.FlowPreview
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asSharedFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.launch
+import io.reactivex.Observable
+import io.reactivex.Single
+import io.reactivex.android.schedulers.AndroidSchedulers
+import io.reactivex.disposables.CompositeDisposable
+import io.reactivex.schedulers.Schedulers
+import io.reactivex.subjects.BehaviorSubject
+import io.reactivex.subjects.PublishSubject
 import retrofit2.HttpException
 import java.io.IOException
+import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
-@OptIn(FlowPreview::class)
 @HiltViewModel
 class HistoryViewModel @Inject constructor(
     private val searchWordUseCase: SearchWordUseCase,
@@ -36,82 +33,85 @@ class HistoryViewModel @Inject constructor(
     private val removeFromHistoryUseCase: RemoveFromHistoryUseCase
 ) : ViewModel() {
 
-    private val _query = MutableStateFlow("")
-    fun onQueryChange(newQuery: String) {
-        _query.value = newQuery
-    }
+    private val _query = BehaviorSubject.createDefault("")
+    fun onQueryChange(newQuery: String) = _query.onNext(newQuery)
 
-    private val _state = MutableStateFlow(HistoryState())
-    val state: StateFlow<HistoryState> = _state.asStateFlow()
+    private val _state = BehaviorSubject.createDefault(HistoryState())
+    val state: Observable<HistoryState> = _state.hide()
 
-    private val _events = MutableSharedFlow<SideEffectEvent>()
-    val events = _events.asSharedFlow()
+    private val _events = PublishSubject.create<SideEffectEvent>()
+    val events: Observable<SideEffectEvent> = _events.hide()
+
+    private val disposable = CompositeDisposable()
 
     init {
-        loadHistory()
-        initQuery()
+        observeHistory()
+        observeQuery()
     }
 
-    private fun initQuery() {
-        viewModelScope.launch {
-            _query
-                .debounce(1000)
-                .filter { it.isNotEmpty() }
-                .collect { query ->
-                    performSearch(query)
-                }
-        }
+    private fun observeHistory() {
+        val dispose = getHistoryUseCase()
+            .subscribe { history ->
+                _state.onNext(_state.value!!.copy(history = history))
+            }
+        disposable.add(dispose)
     }
 
-    private fun performSearch(query: String) {
-        viewModelScope.launch {
-            try {
-                _state.value = _state.value.copy(isLoading = true)
+    private fun observeQuery() {
+        val dispose = _query
+            .debounce(1000, TimeUnit.MILLISECONDS)
+            .filter { it.isNotEmpty() }
+            .distinctUntilChanged()
+            .switchMapSingle { query ->
                 searchWordUseCase(query)
-            } catch (e: Exception) {
-                val event = when (e) {
-                    is IOException -> SideEffectEvent.NetworkError
-                    is HttpException -> SideEffectEvent.ServerError(e.code())
-                    else -> SideEffectEvent.UnknownError
-                }
-                _events.emit(event)
+                    .subscribeOn(Schedulers.io())
+                    .observeOn(AndroidSchedulers.mainThread())
+                    .doOnSubscribe {
+                        _state.value?.let { current ->
+                            _state.onNext(current.copy(isLoading = true))
+                        }
+                    }
+                    .doFinally {
+                        _state.value?.let { current ->
+                            _state.onNext(current.copy(isLoading = false))
+                        }
+                    }
+                    .onErrorResumeNext { e: Throwable ->
+                        val event = when (e) {
+                            is IOException -> SideEffectEvent.NetworkError
+                            is HttpException -> SideEffectEvent.ServerError(e.code())
+                            is NullPointerException -> SideEffectEvent.WordNotFound
+                            else -> SideEffectEvent.UnknownError
+                        }
+                        _events.onNext(event)
+                        Single.never<Word>()
+                    }
             }
-            finally {
-                _state.value = _state.value.copy(isLoading = false)
-            }
-
-
-        }
-    }
-
-    private fun loadHistory() {
-        viewModelScope.launch {
-            getHistoryUseCase().collect { history ->
-                _state.value = _state.value.copy(history = history)
-            }
-        }
+            .subscribe()
+        disposable.add(dispose)
     }
 
     fun toggleFavorite(word: Word) {
-        viewModelScope.launch {
-            if (word.isFavorite) {
-                removeFromFavoritesUseCase(word)
-            } else {
-                addToFavoritesUseCase(word)
-            }
-        }
+        val dispose =
+            if (word.isFavorite) removeFromFavoritesUseCase(word) else addToFavoritesUseCase(word)
+        dispose.subscribe().let { disposable.add(it) }
     }
 
     fun clearHistory() {
-        viewModelScope.launch {
-            clearHistoryUseCase()
-        }
+        clearHistoryUseCase()
+            .subscribe()
+            .let { disposable.add(it) }
     }
 
     fun removeWordFromHistory(word: Word) {
-        viewModelScope.launch {
-            removeFromHistoryUseCase(word)
-        }
+        removeFromHistoryUseCase(word)
+            .subscribe({}, { e -> _events.onNext(SideEffectEvent.UnknownError) })
+            .let { disposable.add(it) }
+    }
+
+    override fun onCleared() {
+        disposable.clear()
+        super.onCleared()
     }
 }
 

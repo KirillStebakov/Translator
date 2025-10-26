@@ -55,6 +55,14 @@ dependencies {
     implementation(libs.decompose.extensions.compose)
     implementation(libs.kotlinx.serialization.json)
 
+    implementation("io.reactivex.rxjava2:rxandroid:2.1.1")
+    implementation("io.reactivex.rxjava2:rxjava:2.2.21")
+    implementation("androidx.room:room-rxjava2:2.7.2")
+    implementation("com.squareup.retrofit2:adapter-rxjava2:3.0.0")
+
+    implementation("com.google.dagger:dagger:2.57.2")
+    ksp("com.google.dagger:dagger-compiler:2.57.2")
+
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)

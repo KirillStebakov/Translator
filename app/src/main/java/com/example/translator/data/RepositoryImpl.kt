@@ -5,8 +5,10 @@ import com.example.translator.data.mapper.Mapper
 import com.example.translator.data.network.api.ApiService
 import com.example.translator.domain.Repository
 import com.example.translator.domain.entities.Word
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
+import io.reactivex.Completable
+import io.reactivex.Flowable
+import io.reactivex.Single
+import io.reactivex.schedulers.Schedulers
 
 class RepositoryImpl(
     private val api: ApiService,
@@ -14,43 +16,52 @@ class RepositoryImpl(
     private val mapper: Mapper
 ) : Repository {
 
-    override suspend fun searchWord(word: String): Word? {
-        val response = api.searchWord(word)
-        val apiWord = response.firstOrNull() ?: return null
-        val translation = apiWord.meanings.firstOrNull()?.translation?.text ?: ""
-        return Word(
-            id = apiWord.id,
-            text = apiWord.text,
-            translation = translation,
-            isFavorite = false
-        )
+    override fun searchWord(word: String): Single<Word?> {
+        return api.searchWord(word)
+            .map { response ->
+                val apiWord = response.firstOrNull() ?: return@map null
+                val translation = apiWord.meanings.firstOrNull()?.translation?.text ?: ""
+                Word(
+                    id = apiWord.id,
+                    text = apiWord.text,
+                    translation = translation,
+                    isFavorite = false
+                )
+            }
     }
 
-    override fun getHistory(): Flow<List<Word>> =
-        wordDao.getHistory().map { list -> list.map { mapper.toEntity(it) } }
+    override fun getHistory(): Flowable<List<Word>> =
+        wordDao.getHistory()
+            .map { list -> list.map { mapper.toEntity(it) } }
 
-    override suspend fun addToHistory(word: Word) {
-        val existing = wordDao.getWordById(word.id)
-        val wordToSave = existing?.copy(createdAt = System.currentTimeMillis()) ?: mapper.toDb(word)
-        wordDao.insert(wordToSave)
+    override fun addToHistory(word: Word): Completable {
+        return Completable.fromAction {
+            val existing = wordDao.getWordById(word.id)
+            val wordToSave =
+                existing?.copy(createdAt = System.currentTimeMillis()) ?: mapper.toDb(word)
+            wordDao.insert(wordToSave)
+        }
+            .subscribeOn(Schedulers.io())
     }
 
-    override suspend fun removeFromHistory(word: Word) {
-        wordDao.delete(mapper.toDb(word))
-    }
+    override fun removeFromHistory(word: Word): Completable =
+        Completable.fromAction { wordDao.delete(mapper.toDb(word)) }
+            .subscribeOn(Schedulers.io())
 
-    override fun getFavorites(): Flow<List<Word>> =
-        wordDao.getFavorites().map { list -> list.map { mapper.toEntity(it) } }
+    override fun getFavorites(): Flowable<List<Word>> =
+        wordDao.getFavorites()
+            .map { list -> list.map { mapper.toEntity(it) } }
 
-    override suspend fun addToFavorites(word: Word) {
-        wordDao.updateFavorite(word.id, true)
-    }
+    override fun addToFavorites(word: Word): Completable =
+        Completable.fromAction { wordDao.updateFavorite(word.id, true) }
+            .subscribeOn(Schedulers.io())
 
-    override suspend fun removeFromFavorites(word: Word) {
-        wordDao.updateFavorite(word.id, false)
-    }
+    override fun removeFromFavorites(word: Word): Completable =
+        Completable.fromAction { wordDao.updateFavorite(word.id, false) }
+            .subscribeOn(Schedulers.io())
 
-    override suspend fun clearHistory() {
-        wordDao.clearHistory()
-    }
+    override fun clearHistory(): Completable =
+        Completable.fromAction { wordDao.clearHistory() }
+            .subscribeOn(Schedulers.io())
+
 }

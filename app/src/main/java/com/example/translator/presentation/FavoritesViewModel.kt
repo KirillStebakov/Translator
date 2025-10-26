@@ -1,15 +1,14 @@
 package com.example.translator.presentation
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import com.example.translator.domain.entities.Word
 import com.example.translator.domain.usecases.GetFavoritesUseCase
 import com.example.translator.domain.usecases.RemoveFromFavoritesUseCase
 import com.example.translator.presentation.states.FavoritesState
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.launch
+import io.reactivex.Observable
+import io.reactivex.disposables.CompositeDisposable
+import io.reactivex.subjects.BehaviorSubject
 import javax.inject.Inject
 
 @HiltViewModel
@@ -18,24 +17,31 @@ class FavoritesViewModel @Inject constructor(
     private val removeFromFavoritesUseCase: RemoveFromFavoritesUseCase
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(FavoritesState())
-    val state: StateFlow<FavoritesState> = _state
+    private val _state = BehaviorSubject.createDefault(FavoritesState())
+    val state: Observable<FavoritesState> = _state.hide()
+
+    private val disposable = CompositeDisposable()
 
     init {
         observeFavorites()
     }
 
     private fun observeFavorites() {
-        viewModelScope.launch {
-            getFavoritesUseCase().collect { favoritesList ->
-                _state.value = _state.value.copy(favorites = favoritesList)
+        val dispose = getFavoritesUseCase()
+            .subscribe { favoritesList ->
+                _state.onNext(_state.value!!.copy(favorites = favoritesList))
             }
-        }
+        disposable.add(dispose)
     }
 
     fun removeFavorite(word: Word) {
-        viewModelScope.launch {
-            removeFromFavoritesUseCase(word)
-        }
+        val dispose = removeFromFavoritesUseCase(word)
+            .subscribe()
+        disposable.add(dispose)
+    }
+
+    override fun onCleared() {
+        disposable.clear()
+        super.onCleared()
     }
 }

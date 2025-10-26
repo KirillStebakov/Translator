@@ -22,7 +22,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,11 +30,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.translator.R
+import com.example.translator.collectAsState
 import com.example.translator.presentation.FavoritesComponent
+import com.example.translator.presentation.states.FavoritesState
 
 @Composable
 fun FavoritesScreen(component: FavoritesComponent, modifier: Modifier = Modifier) {
-    val state by component.state.collectAsState()
+    val state by component.state.collectAsState(FavoritesState())
 
     if (state.favorites.isEmpty()) {
         Box(

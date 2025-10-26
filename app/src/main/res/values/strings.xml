@@ -11,4 +11,5 @@
     <string name="error_network">Нет соединения с интернетом</string>
     <string name="error_server">Ошибка сервера: %1$d</string>
     <string name="error_unknown">Неизвестная ошибка</string>
+    <string name="error_missing">Слово не найдено</string>
 </resources>

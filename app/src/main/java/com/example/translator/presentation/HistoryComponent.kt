@@ -3,13 +3,12 @@ package com.example.translator.presentation
 import com.example.translator.domain.entities.Word
 import com.example.translator.presentation.states.HistoryState
 import com.example.translator.presentation.states.SideEffectEvent
-import kotlinx.coroutines.flow.SharedFlow
-import kotlinx.coroutines.flow.StateFlow
+import io.reactivex.Observable
 
 interface HistoryComponent {
-    val state: StateFlow<HistoryState>
+    val state: Observable<HistoryState>
 
-    val event: SharedFlow<SideEffectEvent>
+    val event: Observable<SideEffectEvent>
 
     fun onQueryChange(query: String)
 

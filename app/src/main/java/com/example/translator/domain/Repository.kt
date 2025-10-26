@@ -1,15 +1,17 @@
 package com.example.translator.domain
 
 import com.example.translator.domain.entities.Word
-import kotlinx.coroutines.flow.Flow
+import io.reactivex.Completable
+import io.reactivex.Flowable
+import io.reactivex.Single
 
 interface Repository {
-    suspend fun searchWord(word: String): Word?
-    fun getHistory(): Flow<List<Word>>
-    suspend fun addToHistory(word: Word)
-    suspend fun removeFromHistory(word: Word)
-    fun getFavorites(): Flow<List<Word>>
-    suspend fun addToFavorites(word: Word)
-    suspend fun removeFromFavorites(word: Word)
-    suspend fun clearHistory()
+    fun searchWord(word: String): Single<Word?>
+    fun getHistory(): Flowable<List<Word>>
+    fun addToHistory(word: Word): Completable
+    fun removeFromHistory(word: Word): Completable
+    fun getFavorites(): Flowable<List<Word>>
+    fun addToFavorites(word: Word): Completable
+    fun removeFromFavorites(word: Word): Completable
+    fun clearHistory(): Completable
 }
