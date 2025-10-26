@@ -1,5 +1,6 @@
-package com.example.translator.hilt
 
+package com.example.translator.di
+/*
 import android.content.Context
 import androidx.room.Room
 import com.example.translator.data.RepositoryImpl
@@ -116,4 +117,4 @@ object AppModule {
     @Singleton
     fun provideClearHistoryUseCase(repo: Repository) =
         ClearHistoryUseCase(repo)
-}
+}*/

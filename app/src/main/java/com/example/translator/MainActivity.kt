@@ -11,16 +11,23 @@ import com.example.translator.presentation.DefaultHistoryComponent
 import com.example.translator.presentation.DefaultRootComponent
 import com.example.translator.presentation.FavoritesViewModel
 import com.example.translator.presentation.HistoryViewModel
+import com.example.translator.presentation.ViewModelFactory
 import com.example.translator.ui.content.RootContent
 import com.example.translator.ui.theme.TranslatorTheme
-import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
-@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+
+    @Inject
+    lateinit var viewModelFactory: ViewModelFactory
+    private val component by lazy {
+        (application as TranslatorApp).component
+    }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val historyVm: HistoryViewModel by viewModels()
-        val favoritesVm: FavoritesViewModel by viewModels()
+        component.inject(this)
+        val historyVm: HistoryViewModel by viewModels {viewModelFactory}
+        val favoritesVm: FavoritesViewModel by viewModels {viewModelFactory}
         setContent {
 
             val root = remember {

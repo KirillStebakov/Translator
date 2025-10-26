@@ -10,7 +10,6 @@ import com.example.translator.domain.usecases.RemoveFromHistoryUseCase
 import com.example.translator.domain.usecases.SearchWordUseCase
 import com.example.translator.presentation.states.HistoryState
 import com.example.translator.presentation.states.SideEffectEvent
-import dagger.hilt.android.lifecycle.HiltViewModel
 import io.reactivex.Observable
 import io.reactivex.Single
 import io.reactivex.android.schedulers.AndroidSchedulers
@@ -23,7 +22,6 @@ import java.io.IOException
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
-@HiltViewModel
 class HistoryViewModel @Inject constructor(
     private val searchWordUseCase: SearchWordUseCase,
     private val getHistoryUseCase: GetHistoryUseCase,
@@ -87,7 +85,7 @@ class HistoryViewModel @Inject constructor(
                         Single.never<Word>()
                     }
             }
-            .subscribe()
+            .subscribe({}, {})
         disposable.add(dispose)
     }
 

@@ -2,8 +2,9 @@ package com.example.translator.data.mapper
 
 import com.example.translator.data.database.WordDb
 import com.example.translator.domain.entities.Word
+import javax.inject.Inject
 
-class Mapper {
+class Mapper @Inject constructor() {
     fun toEntity(wordDb: WordDb) = Word(
         id = wordDb.id,
         text = wordDb.text,

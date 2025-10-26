@@ -4,7 +4,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
     alias(libs.plugins.kotlin.serialization)
-    alias(libs.plugins.hilt)
+//    alias(libs.plugins.hilt)
 }
 
 android {
@@ -49,8 +49,8 @@ dependencies {
     implementation(libs.okhttp)
     implementation(libs.androidx.room.runtime)
     ksp(libs.androidx.room.compiler)
-    implementation(libs.hilt.android)
-    ksp(libs.hilt.android.compiler)
+    /*implementation(libs.hilt.android)
+    ksp(libs.hilt.android.compiler)*/
     implementation(libs.decompose)
     implementation(libs.decompose.extensions.compose)
     implementation(libs.kotlinx.serialization.json)

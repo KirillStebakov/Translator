@@ -1,7 +1,10 @@
 package com.example.translator
 
 import android.app.Application
-import dagger.hilt.android.HiltAndroidApp
+import com.example.translator.di.DaggerApplicationComponent
 
-@HiltAndroidApp
-class TranslatorApp : Application()
+class TranslatorApp : Application() {
+    val component by lazy {
+        DaggerApplicationComponent.factory().create(this)
+    }
+}
